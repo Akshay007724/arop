@@ -1,0 +1,41 @@
+version: "3.9"
+
+services:
+  agent-weaver:
+    build: .
+    ports:
+      - "8010:8010"
+    environment:
+      - MCP_AGENT_TOOLS_URL=http://mcp-agent-tools:8011
+      - MCP_LOGS_URL=http://mcp-logs-server:8012
+      - MCP_DATA_URL=http://mcp-data-server:8013
+      - SQLITE_PATH=/data/arop.db
+      - FAILURE_SCORE_THRESHOLD=0.65
+      - RISK_SCORE_THRESHOLD=0.75
+    volumes:
+      - arop-data:/data
+    depends_on:
+      - mcp-agent-tools
+      - mcp-logs-server
+      - mcp-data-server
+
+  mcp-agent-tools:
+    build: .
+    command: ["uvicorn", "src.mcp_servers:agent_tools_app", "--host", "0.0.0.0", "--port", "8011"]
+    ports:
+      - "8011:8011"
+
+  mcp-logs-server:
+    build: .
+    command: ["uvicorn", "src.mcp_servers:logs_app", "--host", "0.0.0.0", "--port", "8012"]
+    ports:
+      - "8012:8012"
+
+  mcp-data-server:
+    build: .
+    command: ["uvicorn", "src.mcp_servers:data_app", "--host", "0.0.0.0", "--port", "8013"]
+    ports:
+      - "8013:8013"
+
+volumes:
+  arop-data:

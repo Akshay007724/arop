@@ -1,0 +1,167 @@
+# -- agent-weaver -------------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-weaver
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agent-weaver
+  template:
+    metadata:
+      labels:
+        app: agent-weaver
+    spec:
+      serviceAccountName: arop
+      containers:
+        - name: agent-weaver
+          image: arop:latest
+          ports:
+            - containerPort: 8010
+          envFrom:
+            - configMapRef:
+                name: arop-config
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits:   { cpu: "500m", memory: "256Mi" }
+          readinessProbe:
+            httpGet: { path: /health, port: 8010 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-weaver
+  namespace: monitoring
+spec:
+  selector:
+    app: agent-weaver
+  ports:
+    - port: 80
+      targetPort: 8010
+---
+# -- mcp-agent-tools ----------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-agent-tools
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-agent-tools
+  template:
+    metadata:
+      labels:
+        app: mcp-agent-tools
+    spec:
+      serviceAccountName: arop
+      containers:
+        - name: mcp-agent-tools
+          image: arop:latest
+          command: ["uvicorn", "src.mcp_servers:agent_tools_app", "--host", "0.0.0.0", "--port", "8011"]
+          ports:
+            - containerPort: 8011
+          resources:
+            requests: { cpu: "50m", memory: "64Mi" }
+            limits:   { cpu: "200m", memory: "128Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-agent-tools
+  namespace: monitoring
+spec:
+  selector:
+    app: mcp-agent-tools
+  ports:
+    - port: 8011
+      targetPort: 8011
+---
+# -- mcp-logs-server ----------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-logs-server
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-logs-server
+  template:
+    metadata:
+      labels:
+        app: mcp-logs-server
+    spec:
+      serviceAccountName: arop
+      containers:
+        - name: mcp-logs-server
+          image: arop:latest
+          command: ["uvicorn", "src.mcp_servers:logs_app", "--host", "0.0.0.0", "--port", "8012"]
+          ports:
+            - containerPort: 8012
+          resources:
+            requests: { cpu: "50m", memory: "64Mi" }
+            limits:   { cpu: "200m", memory: "128Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-logs-server
+  namespace: monitoring
+spec:
+  selector:
+    app: mcp-logs-server
+  ports:
+    - port: 8012
+      targetPort: 8012
+---
+# -- mcp-data-server ----------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-data-server
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-data-server
+  template:
+    metadata:
+      labels:
+        app: mcp-data-server
+    spec:
+      serviceAccountName: arop
+      containers:
+        - name: mcp-data-server
+          image: arop:latest
+          command: ["uvicorn", "src.mcp_servers:data_app", "--host", "0.0.0.0", "--port", "8013"]
+          ports:
+            - containerPort: 8013
+          resources:
+            requests: { cpu: "50m", memory: "64Mi" }
+            limits:   { cpu: "200m", memory: "128Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-data-server
+  namespace: monitoring
+spec:
+  selector:
+    app: mcp-data-server
+  ports:
+    - port: 8013
+      targetPort: 8013

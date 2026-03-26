@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: arop-config
+  namespace: monitoring
+data:
+  MCP_AGENT_TOOLS_URL: "http://mcp-agent-tools.monitoring.svc.cluster.local:8011"
+  MCP_LOGS_URL: "http://mcp-logs-server.monitoring.svc.cluster.local:8012"
+  MCP_DATA_URL: "http://mcp-data-server.monitoring.svc.cluster.local:8013"
+  SQLITE_PATH: "/data/arop.db"
+  FAILURE_SCORE_THRESHOLD: "0.65"
+  RISK_SCORE_THRESHOLD: "0.75"
+  MAX_TOOL_CALLS: "3"
+  MAX_RETRIES: "2"
+  ALLOWED_TOOLS: "get_user,search,summarize,get_weather,list_files,read_file"

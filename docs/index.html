@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AROP — Agent Reliability &amp; Observability Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --parchment:    #F0EBE0;
+      --parchment2:   #E8E0D2;
+      --parchment3:   #DDD3C2;
+      --ink:          #1A140D;
+      --ink-mid:      #4A3D2E;
+      --ink-dim:      #8A7A68;
+      --red:          #C41A00;
+      --red-light:    #F5E8E5;
+      --amber:        #A06800;
+      --amber-light:  #F5EDD8;
+      --green:        #1A6B38;
+      --green-light:  #E2F0E8;
+      --rule:         #B8A990;
+      --rule-light:   #D8CEBC;
+      --mono:         'Fira Code', 'Courier New', monospace;
+      --serif:        'Libre Baskerville', Georgia, serif;
+      --sans:         'Barlow', sans-serif;
+      --cond:         'Barlow Condensed', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--parchment);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.6;
+    }
+
+    .rule { border: none; border-top: 1px solid var(--rule); margin: 0; }
+    .label {
+      font-family: var(--cond);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+    .mono { font-family: var(--mono); }
+
+    /* ── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: var(--parchment);
+      border-bottom: 1px solid var(--rule);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px;
+      height: 52px;
+    }
+    .nav-brand { display: flex; align-items: baseline; gap: 10px; }
+    .nav-brand-mark {
+      font-family: var(--cond); font-weight: 900; font-size: 20px;
+      letter-spacing: 0.05em; color: var(--ink);
+    }
+    .nav-brand-mark span { color: var(--red); }
+    .nav-brand-sub {
+      font-family: var(--cond); font-size: 11px; font-weight: 400;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim);
+    }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a {
+      font-family: var(--cond); font-size: 13px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--ink-mid); text-decoration: none; transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--red); }
+    .nav-cta {
+      font-family: var(--cond); font-size: 12px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--parchment); background: var(--ink);
+      padding: 7px 18px; text-decoration: none; transition: background 0.15s;
+    }
+    .nav-cta:hover { background: var(--red); }
+
+    /* ── HERO ─── */
+    .hero {
+      min-height: 100vh; padding-top: 52px;
+      display: grid; grid-template-columns: 1fr 1fr;
+    }
+    .hero-left {
+      padding: 80px 60px 80px 80px;
+      display: flex; flex-direction: column; justify-content: center;
+      border-right: 1px solid var(--rule); position: relative;
+    }
+    .hero-classification {
+      font-family: var(--mono); font-size: 11px;
+      color: var(--red); letter-spacing: 0.15em;
+      margin-bottom: 24px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .hero-classification::before {
+      content: '';
+      display: inline-block; width: 8px; height: 8px;
+      background: var(--red); border-radius: 50%;
+      animation: blink 2s step-end infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    .hero-eyebrow {
+      font-family: var(--cond); font-size: 13px; font-weight: 600;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--ink-dim); margin-bottom: 20px;
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(44px, 5vw, 72px);
+      font-weight: 700; line-height: 1.05;
+      color: var(--ink); margin-bottom: 32px;
+    }
+    .hero-title em { font-style: italic; color: var(--red); }
+    .hero-desc {
+      font-size: 17px; line-height: 1.7;
+      color: var(--ink-mid); max-width: 480px; margin-bottom: 48px;
+    }
+    .hero-actions { display: flex; gap: 16px; align-items: center; }
+    .btn-primary {
+      font-family: var(--cond); font-size: 13px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--parchment); background: var(--ink);
+      padding: 13px 32px; text-decoration: none;
+      border: 2px solid var(--ink); transition: all 0.15s; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--red); border-color: var(--red); }
+    .btn-ghost {
+      font-family: var(--cond); font-size: 13px; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--ink); background: transparent;
+      padding: 13px 32px; text-decoration: none;
+      border: 2px solid var(--rule); transition: all 0.15s;
+    }
+    .btn-ghost:hover { border-color: var(--ink); }
+    .hero-stats {
+      margin-top: 60px; padding-top: 32px;
+      border-top: 1px solid var(--rule);
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+    }
+    .stat-num {
+      font-family: var(--cond); font-size: 36px; font-weight: 900;
+      line-height: 1; color: var(--ink); display: block;
+    }
+    .stat-label {
+      font-family: var(--cond); font-size: 12px; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--ink-dim); margin-top: 4px;
+    }
+
+    /* ── HERO RIGHT ─── */
+    .hero-right {
+      background: var(--ink); padding: 80px 60px;
+      display: flex; flex-direction: column; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .hero-right::before {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 24px,
+        rgba(255,255,255,0.015) 24px, rgba(255,255,255,0.015) 25px
+      );
+      pointer-events: none;
+    }
+    .eval-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .eval-title {
+      font-family: var(--cond); font-size: 12px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+    }
+    .eval-live {
+      font-family: var(--mono); font-size: 11px; color: #4ADE80;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .eval-live::before {
+      content: ''; width: 7px; height: 7px;
+      background: #4ADE80; border-radius: 50%;
+      animation: blink 1.5s step-end infinite;
+    }
+    .eval-feed {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 20px; min-height: 280px;
+      font-family: var(--mono); font-size: 12.5px;
+      line-height: 1.8; position: relative; overflow: hidden;
+    }
+    .feed-line {
+      display: flex; gap: 12px;
+      opacity: 0; transform: translateX(-6px);
+      animation: feedIn 0.3s ease forwards;
+    }
+    @keyframes feedIn { to { opacity: 1; transform: translateX(0); } }
+    .feed-ts { color: rgba(255,255,255,0.22); flex-shrink: 0; width: 56px; }
+    .feed-stage { flex-shrink: 0; width: 88px; font-weight: 500; }
+    .feed-stage.think   { color: #818CF8; }
+    .feed-stage.guard   { color: #FB923C; }
+    .feed-stage.trace   { color: #60A5FA; }
+    .feed-stage.analyze { color: #A78BFA; }
+    .feed-stage.decide  { color: #4ADE80; }
+    .feed-stage.block   { color: #F87171; }
+    .feed-msg { color: rgba(255,255,255,0.72); }
+
+    .eval-verdict {
+      margin-top: 16px; padding: 16px 18px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(0,0,0,0.25);
+      display: none;
+    }
+    .eval-verdict.show { display: block; }
+    .eval-verdict-label {
+      font-family: var(--cond); font-size: 10px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(255,255,255,0.28); margin-bottom: 8px;
+    }
+    .eval-verdict-json {
+      font-family: var(--mono); font-size: 12px; line-height: 1.7;
+    }
+
+    /* ── SECTION ─── */
+    .section { padding: 96px 80px; }
+    .section-narrow { max-width: 1100px; margin: 0 auto; }
+    .section-eyebrow {
+      font-family: var(--cond); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--red); margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(32px, 3.5vw, 52px);
+      font-weight: 700; line-height: 1.1;
+      color: var(--ink); margin-bottom: 24px;
+    }
+    .section-title em { font-style: italic; color: var(--red); }
+    .section-lead {
+      font-size: 18px; line-height: 1.7;
+      color: var(--ink-mid); max-width: 620px;
+    }
+
+    /* ── PROBLEM ─── */
+    #problem {
+      background: var(--parchment2);
+      border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+    }
+    .problem-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 0; margin-top: 56px; border: 1px solid var(--rule);
+    }
+    .problem-card {
+      padding: 32px 28px;
+      border-right: 1px solid var(--rule);
+      position: relative; overflow: hidden;
+    }
+    .problem-card:last-child { border-right: none; }
+    .problem-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 3px; background: var(--red);
+      transform: scaleX(0); transition: transform 0.3s ease;
+    }
+    .problem-card:hover::before { transform: scaleX(1); }
+    .problem-icon { font-size: 28px; margin-bottom: 16px; }
+    .problem-head {
+      font-family: var(--cond); font-size: 16px; font-weight: 700;
+      letter-spacing: 0.03em; text-transform: uppercase;
+      color: var(--ink); margin-bottom: 10px;
+    }
+    .problem-body { font-size: 14px; line-height: 1.6; color: var(--ink-mid); }
+
+    /* ── DEMO ─── */
+    #demo { border-bottom: 1px solid var(--rule); }
+    .demo-scenarios { display: flex; gap: 0; margin-bottom: 40px; border: 1px solid var(--rule); }
+    .scenario-btn {
+      flex: 1; padding: 16px 20px;
+      background: transparent; border: none;
+      border-right: 1px solid var(--rule);
+      cursor: pointer; text-align: left;
+      font-family: var(--sans); transition: background 0.15s;
+    }
+    .scenario-btn:last-child { border-right: none; }
+    .scenario-btn:hover { background: var(--parchment2); }
+    .scenario-btn.active { background: var(--ink); }
+    .scenario-btn.active .scn-title { color: var(--parchment); }
+    .scenario-btn.active .scn-desc { color: rgba(255,255,255,0.45); }
+    .scn-badge {
+      display: inline-block; font-family: var(--mono); font-size: 10px;
+      font-weight: 500; padding: 2px 8px; margin-bottom: 8px;
+    }
+    .scn-badge.safe   { background: var(--green-light); color: var(--green); }
+    .scn-badge.risky  { background: var(--amber-light); color: var(--amber); }
+    .scn-badge.failed { background: var(--red-light); color: var(--red); }
+    .scenario-btn.active .scn-badge.safe   { background: rgba(26,107,56,0.3); color: #4ADE80; }
+    .scenario-btn.active .scn-badge.risky  { background: rgba(160,104,0,0.3); color: #FCD34D; }
+    .scenario-btn.active .scn-badge.failed { background: rgba(196,26,0,0.3); color: #F87171; }
+    .scn-title {
+      font-family: var(--cond); font-size: 15px; font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--ink); display: block;
+    }
+    .scn-desc { font-size: 12px; color: var(--ink-dim); margin-top: 4px; }
+
+    .demo-arena {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0; border: 1px solid var(--rule);
+    }
+    .demo-pipeline { border-right: 1px solid var(--rule); padding: 36px; }
+    .pipeline-title {
+      font-family: var(--cond); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--ink-dim); margin-bottom: 28px;
+    }
+    .pipeline-stages { display: flex; flex-direction: column; gap: 0; }
+    .pipe-stage {
+      display: flex; align-items: flex-start; gap: 16px;
+      padding: 18px 0; border-bottom: 1px solid var(--rule-light);
+      opacity: 0.32; transition: opacity 0.35s ease; position: relative;
+    }
+    .pipe-stage:last-child { border-bottom: none; }
+    .pipe-stage.active { opacity: 1; }
+    .pipe-stage.done { opacity: 0.65; }
+    .pipe-connector {
+      position: absolute; left: 17px; top: 44px; bottom: -1px;
+      width: 2px; background: var(--rule-light);
+    }
+    .pipe-stage.done .pipe-connector { background: var(--ink-mid); }
+    .pipe-dot {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 2px solid var(--rule);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+      background: var(--parchment);
+      transition: all 0.3s; position: relative; z-index: 1;
+    }
+    .pipe-stage.active .pipe-dot { border-color: var(--ink); background: var(--ink); }
+    .pipe-stage.active.s-safe  .pipe-dot { border-color: var(--green); background: var(--green); }
+    .pipe-stage.active.s-risky .pipe-dot { border-color: var(--amber); background: var(--amber); }
+    .pipe-stage.active.s-fail  .pipe-dot { border-color: var(--red);   background: var(--red);   }
+    .pipe-stage.done .pipe-dot { border-color: var(--ink-mid); background: var(--ink-mid); }
+    .pipe-dot-icon { font-size: 15px; line-height: 1; }
+    .pipe-stage.active .pipe-dot-icon,
+    .pipe-stage.done .pipe-dot-icon { filter: brightness(10); }
+    .pipe-name {
+      font-family: var(--cond); font-size: 14px; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--ink); margin-bottom: 3px;
+    }
+    .pipe-detail {
+      font-family: var(--mono); font-size: 12px;
+      color: var(--ink-dim); min-height: 18px; transition: color 0.3s;
+    }
+    .pipe-stage.active .pipe-detail { color: var(--ink-mid); }
+    .pipe-progress {
+      height: 2px; background: var(--rule-light);
+      margin-top: 10px; overflow: hidden;
+    }
+    .pipe-progress-bar {
+      height: 100%; width: 0%;
+      background: var(--ink); transition: width 0.9s ease;
+    }
+    .pipe-stage.active .pipe-progress-bar { width: 100%; }
+
+    .demo-output { padding: 36px; background: var(--parchment2); }
+    .output-title {
+      font-family: var(--cond); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--ink-dim); margin-bottom: 28px;
+    }
+    .output-report {
+      background: var(--ink); padding: 24px;
+      min-height: 300px; font-family: var(--mono);
+      font-size: 13px; line-height: 1.8;
+    }
+    .output-verdict { margin-top: 20px; padding: 16px; font-family: var(--sans); font-size: 14px; }
+    .output-verdict.safe   { background: var(--green-light); border-left: 4px solid var(--green); }
+    .output-verdict.risky  { background: var(--amber-light); border-left: 4px solid var(--amber); }
+    .output-verdict.failed { background: var(--red-light);   border-left: 4px solid var(--red);   }
+    .verdict-title {
+      font-family: var(--cond); font-size: 13px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px;
+    }
+    .verdict-title.safe   { color: var(--green); }
+    .verdict-title.risky  { color: var(--amber); }
+    .verdict-title.failed { color: var(--red);   }
+    .verdict-body { font-size: 13px; color: var(--ink-mid); }
+
+    /* ── ARCHITECTURE ─── */
+    #architecture { background: var(--ink); color: var(--parchment); }
+    #architecture .section-eyebrow { color: rgba(255,255,255,0.35); }
+    #architecture .section-title { color: var(--parchment); }
+    #architecture .section-title em { color: #F87171; }
+    #architecture .section-lead { color: rgba(255,255,255,0.55); }
+    .arch-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 0; margin-top: 56px; border: 1px solid rgba(255,255,255,0.08);
+    }
+    .arch-card {
+      padding: 32px 22px;
+      border-right: 1px solid rgba(255,255,255,0.07);
+      transition: background 0.2s;
+    }
+    .arch-card:last-child { border-right: none; }
+    .arch-card:hover { background: rgba(255,255,255,0.04); }
+    .arch-num {
+      font-family: var(--cond); font-size: 44px; font-weight: 900;
+      color: rgba(255,255,255,0.05); line-height: 1; margin-bottom: 16px;
+    }
+    .arch-icon { font-size: 22px; margin-bottom: 12px; }
+    .arch-name {
+      font-family: var(--mono); font-size: 12.5px; font-weight: 500;
+      color: rgba(255,255,255,0.88); margin-bottom: 12px;
+    }
+    .arch-desc { font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.42); }
+    .arch-tag {
+      display: inline-block; font-family: var(--mono); font-size: 10px;
+      padding: 3px 8px; margin-top: 14px;
+      color: rgba(255,255,255,0.35); border: 1px solid rgba(255,255,255,0.1);
+    }
+    .arch-flow {
+      margin-top: 24px;
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+      font-family: var(--mono); font-size: 12px; color: rgba(255,255,255,0.28);
+    }
+    .arch-flow-sep { color: rgba(255,255,255,0.12); }
+    .arch-flow-end { color: #F87171; }
+
+    /* ── HOW ─── */
+    #how { background: var(--parchment); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+    .how-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 56px; align-items: start; }
+    .how-steps { display: flex; flex-direction: column; gap: 0; }
+    .how-step {
+      display: grid; grid-template-columns: 48px 1fr; gap: 20px;
+      padding: 24px 0; border-bottom: 1px solid var(--rule-light);
+      cursor: pointer; transition: opacity 0.2s;
+    }
+    .how-step:first-child { padding-top: 0; }
+    .how-step:last-child { border-bottom: none; }
+    .how-step.dim { opacity: 0.38; }
+    .how-step-num {
+      font-family: var(--cond); font-size: 36px; font-weight: 900;
+      color: var(--rule); line-height: 1; transition: color 0.2s;
+    }
+    .how-step:hover .how-step-num,
+    .how-step.active .how-step-num { color: var(--red); }
+    .how-step-title {
+      font-family: var(--cond); font-size: 18px; font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--ink); margin-bottom: 6px;
+    }
+    .how-step-body { font-size: 14px; line-height: 1.6; color: var(--ink-mid); }
+    .how-visual {
+      background: var(--parchment2); border: 1px solid var(--rule);
+      padding: 36px; position: sticky; top: 80px;
+    }
+    .how-visual-title { font-family: var(--mono); font-size: 12px; color: var(--ink-dim); margin-bottom: 20px; }
+    .react-loop { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+    .react-cell {
+      padding: 20px; background: var(--parchment);
+      position: relative; min-height: 90px; transition: background 0.35s;
+    }
+    .react-cell.lit { background: var(--ink); }
+    .react-cell-label {
+      font-family: var(--cond); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--ink-dim); margin-bottom: 8px; transition: color 0.35s;
+    }
+    .react-cell.lit .react-cell-label { color: rgba(255,255,255,0.35); }
+    .react-cell-content {
+      font-family: var(--mono); font-size: 12px; color: var(--ink-mid);
+      line-height: 1.5; white-space: pre-wrap; transition: color 0.35s;
+    }
+    .react-cell.lit .react-cell-content { color: rgba(255,255,255,0.8); }
+    .how-output-row {
+      margin-top: 20px; padding-top: 16px;
+      border-top: 1px solid var(--rule-light);
+    }
+    .how-output-val {
+      font-family: var(--mono); font-size: 12px; margin-top: 6px;
+    }
+
+    /* ── API ─── */
+    #api { border-bottom: 1px solid var(--rule); }
+    .api-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 56px; align-items: start; }
+    .api-endpoint { margin-bottom: 32px; }
+    .endpoint-badge { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .endpoint-method {
+      font-family: var(--mono); font-size: 12px; font-weight: 500;
+      background: var(--ink); color: var(--parchment); padding: 3px 10px;
+    }
+    .endpoint-method.get { background: var(--ink-mid); }
+    .endpoint-path { font-family: var(--mono); font-size: 14px; color: var(--ink); }
+    .endpoint-desc { font-size: 14px; color: var(--ink-mid); line-height: 1.6; margin-bottom: 16px; }
+    .code-block {
+      background: var(--ink); padding: 20px 24px;
+      font-family: var(--mono); font-size: 12.5px; line-height: 1.75; overflow-x: auto;
+    }
+    .code-block .ln { display: block; }
+    .schema-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .schema-table th {
+      font-family: var(--cond); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--ink-dim); text-align: left;
+      padding: 10px 14px; border-bottom: 2px solid var(--ink);
+    }
+    .schema-table td { padding: 12px 14px; border-bottom: 1px solid var(--rule-light); vertical-align: top; }
+    .schema-table td:first-child { font-family: var(--mono); font-size: 12px; color: var(--ink); }
+    .schema-table td:nth-child(2) { font-family: var(--mono); font-size: 12px; color: var(--ink-mid); }
+    .schema-table td:last-child { color: var(--ink-mid); font-size: 13px; }
+
+    /* ── DEPLOY ─── */
+    #deploy { background: var(--parchment2); border-bottom: 1px solid var(--rule); }
+    .deploy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 56px; border: 1px solid var(--rule); }
+    .deploy-option { padding: 36px 32px; border-right: 1px solid var(--rule); }
+    .deploy-option:last-child { border-right: none; }
+    .deploy-letter {
+      font-family: var(--cond); font-size: 48px; font-weight: 900;
+      color: var(--rule); line-height: 1; margin-bottom: 16px;
+    }
+    .deploy-title {
+      font-family: var(--cond); font-size: 18px; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--ink); margin-bottom: 6px;
+    }
+    .deploy-sub { font-size: 13px; color: var(--ink-dim); margin-bottom: 20px; }
+    .deploy-code {
+      background: var(--ink); padding: 16px 18px;
+      font-family: var(--mono); font-size: 12px; line-height: 1.75;
+    }
+
+    /* ── FOOTER ─── */
+    footer {
+      padding: 48px 80px; border-top: 2px solid var(--ink);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-brand { font-family: var(--cond); font-weight: 900; font-size: 22px; color: var(--ink); }
+    .footer-brand span { color: var(--red); }
+    .footer-links { display: flex; gap: 24px; list-style: none; }
+    .footer-links a {
+      font-family: var(--cond); font-size: 12px; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--ink-dim); text-decoration: none; transition: color 0.15s;
+    }
+    .footer-links a:hover { color: var(--red); }
+    .footer-copy { font-family: var(--mono); font-size: 11px; color: var(--ink-dim); }
+
+    /* ── REVEAL ─── */
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal-d1 { transition-delay: 0.1s; }
+    .reveal-d2 { transition-delay: 0.2s; }
+    .reveal-d3 { transition-delay: 0.3s; }
+    .reveal-d4 { transition-delay: 0.4s; }
+
+    @media (max-width: 1000px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .hero-left { padding: 60px 32px; }
+      .section { padding: 64px 32px; }
+      .problem-grid { grid-template-columns: 1fr 1fr; }
+      .demo-arena { grid-template-columns: 1fr; }
+      .arch-grid { grid-template-columns: 1fr 1fr; }
+      .how-grid { grid-template-columns: 1fr; }
+      .api-grid { grid-template-columns: 1fr; }
+      .deploy-grid { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 24px; text-align: center; }
+      nav { padding: 0 24px; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <span class="nav-brand-mark">AR<span>OP</span></span>
+    <span class="nav-brand-sub">Agent Reliability Platform</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#api">API</a></li>
+    <li><a href="#deploy">Deploy</a></li>
+  </ul>
+  <a href="https://github.com" class="nav-cta">GitHub →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-classification">PRODUCTION-GRADE · OPEN SOURCE</div>
+    <div class="hero-eyebrow">The AI Safety Layer</div>
+    <h1 class="hero-title">
+      Know what your<br>agent is doing.<br><em>Before it's too late.</em>
+    </h1>
+    <p class="hero-desc">
+      AROP validates every agent action in real-time — blocking prompt injection,
+      detecting tool misuse, tracing every decision, and recovering from failures
+      automatically. Full observability for AI systems at enterprise scale.
+    </p>
+    <div class="hero-actions">
+      <a href="#demo" class="btn-primary">See It In Action</a>
+      <a href="#deploy" class="btn-ghost">Quick Start</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-num">&lt;2s</span>
+        <div class="stat-label">Evaluation latency</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">43</span>
+        <div class="stat-label">Tests passing</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">5</span>
+        <div class="stat-label">Safety layers</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="eval-header">
+      <span class="eval-title">Live Evaluation Feed</span>
+      <span class="eval-live">Processing</span>
+    </div>
+    <div class="eval-feed" id="evalFeed"></div>
+    <div class="eval-verdict" id="evalVerdict">
+      <div class="eval-verdict-label">ARPReport</div>
+      <div class="eval-verdict-json" id="evalVerdictJson"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem" class="section">
+  <div class="section-narrow">
+    <div class="section-eyebrow reveal">The Problem</div>
+    <h2 class="section-title reveal">AI agents are a<br><em>black box.</em></h2>
+    <p class="section-lead reveal">Without observability infrastructure, you cannot trust what your agents are doing — and you'll be the last to know when something goes wrong.</p>
+    <div class="problem-grid">
+      <div class="problem-card reveal reveal-d1">
+        <div class="problem-icon">🧠</div>
+        <div class="problem-head">Hallucinations</div>
+        <div class="problem-body">Agents confidently produce incorrect outputs with no mechanism to detect or flag the discrepancy before it reaches your users.</div>
+      </div>
+      <div class="problem-card reveal reveal-d2">
+        <div class="problem-icon">🛠️</div>
+        <div class="problem-head">Unsafe Tool Use</div>
+        <div class="problem-body">Prompt injection attacks can hijack agent tool calls, executing arbitrary operations with the agent's full permissions.</div>
+      </div>
+      <div class="problem-card reveal reveal-d3">
+        <div class="problem-icon">🔇</div>
+        <div class="problem-head">Silent Failures</div>
+        <div class="problem-body">Agents enter retry loops, exceed budgets, or produce empty results — none of it surfaces until a human notices something wrong.</div>
+      </div>
+      <div class="problem-card reveal reveal-d4">
+        <div class="problem-icon">📭</div>
+        <div class="problem-head">No Audit Trail</div>
+        <div class="problem-body">Every agent decision disappears. No trace of what was called, what was returned, or why a specific action was taken.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section id="demo" class="section">
+  <div class="section-narrow">
+    <div class="section-eyebrow reveal">Interactive Demo</div>
+    <h2 class="section-title reveal">Watch AROP <em>evaluate</em><br>an agent action.</h2>
+    <p class="section-lead reveal" style="margin-bottom:48px;">Select a scenario. Every stage of the pipeline executes in sequence.</p>
+
+    <div class="demo-scenarios" id="scenarioBtns"></div>
+    <div class="demo-arena">
+      <div class="demo-pipeline">
+        <div class="pipeline-title">Pipeline Execution</div>
+        <div class="pipeline-stages" id="pipelineStages"></div>
+      </div>
+      <div class="demo-output">
+        <div class="output-title">ARPReport Output</div>
+        <div class="output-report" id="outputReport"></div>
+        <div id="outputVerdict"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture" class="section">
+  <div class="section-narrow">
+    <div class="section-eyebrow reveal">Architecture</div>
+    <h2 class="section-title reveal">Five components.<br><em>One trusted platform.</em></h2>
+    <p class="section-lead reveal">Modular, async, stateless where possible. Each component has a clear boundary and can be swapped independently.</p>
+    <div class="arch-grid">
+      <div class="arch-card reveal reveal-d1">
+        <div class="arch-num">01</div>
+        <div class="arch-icon">🕸️</div>
+        <div class="arch-name">agent_weaver.py</div>
+        <div class="arch-desc">K-Agent orchestrator. Runs the THINK→ACT→OBSERVE→DECIDE ReAct loop. Routes every action through validation, tracing, and failure analysis. 2s timeout enforced.</div>
+        <div class="arch-tag">FastAPI · asyncio</div>
+      </div>
+      <div class="arch-card reveal reveal-d2">
+        <div class="arch-icon">🛡️</div>
+        <div class="arch-name">guardrail_engine.py</div>
+        <div class="arch-desc">Synchronous, stateless validator. Detects prompt injection via regex, blocks PII in outputs, enforces tool whitelist, rejects dangerous path traversal.</div>
+        <div class="arch-tag">Rule-based · Zero I/O</div>
+      </div>
+      <div class="arch-card reveal reveal-d3">
+        <div class="arch-icon">📋</div>
+        <div class="arch-name">trace_collector.py</div>
+        <div class="arch-desc">Async SQLite-backed trace store. Every step: step_id, session_id, action, reasoning, tool_used, result_summary, risk_score. Session-scoped retrieval.</div>
+        <div class="arch-tag">aiosqlite · Structured</div>
+      </div>
+      <div class="arch-card reveal reveal-d4">
+        <div class="arch-icon">📊</div>
+        <div class="arch-name">failure_analysis.py</div>
+        <div class="arch-desc">Pattern-based failure scoring. Detects: high avg risk, repeated high-risk tools, identical result loops, consecutive risky steps. Produces 0–1 failure score.</div>
+        <div class="arch-tag">Pure Python · No LLM</div>
+      </div>
+      <div class="arch-card reveal reveal-d4">
+        <div class="arch-icon">🔁</div>
+        <div class="arch-name">recovery_agent.py</div>
+        <div class="arch-desc">Decides the recovery strategy: RETRY with modified prompt, SWITCH_STRATEGY to alternate tool path, or ESCALATE to human. Score-threshold driven.</div>
+        <div class="arch-tag">Deterministic · Fast</div>
+      </div>
+    </div>
+    <div class="arch-flow reveal">
+      <span>Action</span>
+      <span class="arch-flow-sep">→</span>
+      <span>agent_weaver</span>
+      <span class="arch-flow-sep">→</span>
+      <span>guardrail_engine</span>
+      <span class="arch-flow-sep">→</span>
+      <span>trace_collector</span>
+      <span class="arch-flow-sep">→</span>
+      <span>failure_analysis</span>
+      <span class="arch-flow-sep">→</span>
+      <span>recovery_agent</span>
+      <span class="arch-flow-sep">→</span>
+      <span class="arch-flow-end">ARPReport</span>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="section">
+  <div class="section-narrow">
+    <div class="section-eyebrow reveal">How It Works</div>
+    <h2 class="section-title reveal">The ReAct loop,<br><em>instrumented.</em></h2>
+    <div class="how-grid">
+      <div class="how-steps">
+        <div class="how-step active" data-idx="0">
+          <div class="how-step-num">01</div>
+          <div>
+            <div class="how-step-title">THINK — Safety Check</div>
+            <div class="how-step-body">Before any action executes, the guardrail engine validates it synchronously. Prompt injection, tool whitelist, dangerous parameters — all checked in microseconds.</div>
+          </div>
+        </div>
+        <div class="how-step dim" data-idx="1">
+          <div class="how-step-num">02</div>
+          <div>
+            <div class="how-step-title">ACT — Allow or Block</div>
+            <div class="how-step-body">Safe actions proceed and are permitted to execute. Blocked actions surface immediately as ARPReport with agent_status=failed and the specific violation.</div>
+          </div>
+        </div>
+        <div class="how-step dim" data-idx="2">
+          <div class="how-step-num">03</div>
+          <div>
+            <div class="how-step-title">OBSERVE — Structured Trace</div>
+            <div class="how-step-body">Every permitted step is written to SQLite: action type, reasoning snippet, tool used, result summary, and a risk_score. Full session history maintained.</div>
+          </div>
+        </div>
+        <div class="how-step dim" data-idx="3">
+          <div class="how-step-num">04</div>
+          <div>
+            <div class="how-step-title">DECIDE — Score and Recover</div>
+            <div class="how-step-body">The failure analyzer scores the session history. If score &gt; threshold, the recovery agent chooses: retry with modified prompt, switch strategy, or escalate.</div>
+          </div>
+        </div>
+      </div>
+      <div class="how-visual">
+        <div class="how-visual-title">// ReAct loop state</div>
+        <div class="react-loop">
+          <div class="react-cell lit" id="rc0">
+            <div class="react-cell-label">THINK</div>
+            <div class="react-cell-content" id="rc0-c">guardrail.validate_action(action)
+→ status: passed</div>
+          </div>
+          <div class="react-cell" id="rc1">
+            <div class="react-cell-label">ACT</div>
+            <div class="react-cell-content" id="rc1-c">action_type: call_tool
+tool: summarize</div>
+          </div>
+          <div class="react-cell" id="rc2">
+            <div class="react-cell-label">OBSERVE</div>
+            <div class="react-cell-content" id="rc2-c">tracer.record_step(step)
+risk_score: 0.05</div>
+          </div>
+          <div class="react-cell" id="rc3">
+            <div class="react-cell-label">DECIDE</div>
+            <div class="react-cell-content" id="rc3-c">failure_score: 0.04
+→ Continue execution</div>
+          </div>
+        </div>
+        <div class="how-output-row">
+          <div class="label">Output</div>
+          <div class="how-output-val" id="howOutput" style="color:var(--green);">agent_status: "safe"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- API -->
+<section id="api" class="section">
+  <div class="section-narrow">
+    <div class="section-eyebrow reveal">API Reference</div>
+    <h2 class="section-title reveal">One endpoint.<br><em>Complete observability.</em></h2>
+    <div class="api-grid">
+      <div>
+        <div class="api-endpoint reveal">
+          <div class="endpoint-badge">
+            <span class="endpoint-method">POST</span>
+            <span class="endpoint-path">/evaluate</span>
+          </div>
+          <div class="endpoint-desc">Submit an agent action for real-time safety evaluation. Returns an ARPReport within 2 seconds.</div>
+          <div class="label" style="margin-bottom:10px; margin-top:20px;">Request Body</div>
+          <div class="code-block" id="reqBlock"></div>
+        </div>
+        <div class="api-endpoint reveal">
+          <div class="endpoint-badge">
+            <span class="endpoint-method get">GET</span>
+            <span class="endpoint-path">/health</span>
+          </div>
+          <div class="endpoint-desc">Liveness check. Returns <code style="font-family:var(--mono);font-size:13px;">{"status":"ok"}</code> when healthy.</div>
+        </div>
+        <div class="reveal" style="margin-top:32px;">
+          <div class="label" style="margin-bottom:16px;">Output Schema</div>
+          <table class="schema-table">
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>agent_status</td><td>enum</td><td>safe | risky | failed</td></tr>
+              <tr><td>issue</td><td>str</td><td>Human-readable issue summary</td></tr>
+              <tr><td>root_cause</td><td>str</td><td>Specific pattern or violation detected</td></tr>
+              <tr><td>confidence</td><td>float</td><td>0.0–1.0 certainty score</td></tr>
+              <tr><td>recommended_action</td><td>str</td><td>Retry / Switch strategy / Escalate</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="label" style="margin-bottom:12px;">Response — Safe</div>
+        <div class="code-block" id="respSafe" style="margin-bottom:20px;"></div>
+        <div class="label" style="margin-bottom:12px;">Response — Blocked</div>
+        <div class="code-block" id="respFailed" style="margin-bottom:20px;"></div>
+        <div class="label" style="margin-bottom:12px;">Response — Risky</div>
+        <div class="code-block" id="respRisky"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEPLOY -->
+<section id="deploy" class="section">
+  <div class="section-narrow">
+    <div class="section-eyebrow reveal">Deployment</div>
+    <h2 class="section-title reveal">Three ways to<br><em>run AROP.</em></h2>
+    <div class="deploy-grid">
+      <div class="deploy-option reveal">
+        <div class="deploy-letter">A</div>
+        <div class="deploy-title">Docker Compose</div>
+        <div class="deploy-sub">Recommended. All 4 services wired.</div>
+        <div class="deploy-code" id="deployA"></div>
+      </div>
+      <div class="deploy-option reveal reveal-d2">
+        <div class="deploy-letter">B</div>
+        <div class="deploy-title">Local Python</div>
+        <div class="deploy-sub">Python 3.12+, no Docker required.</div>
+        <div class="deploy-code" id="deployB"></div>
+      </div>
+      <div class="deploy-option reveal reveal-d3">
+        <div class="deploy-letter">C</div>
+        <div class="deploy-title">Kubernetes</div>
+        <div class="deploy-sub">Full K8s manifests with RBAC.</div>
+        <div class="deploy-code" id="deployC"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-brand">AR<span>OP</span></div>
+  <ul class="footer-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#api">API</a></li>
+    <li><a href="#deploy">Deploy</a></li>
+  </ul>
+  <div class="footer-copy">43 tests · 0 failures · &lt;2s latency</div>
+</footer>
+
+<script>
+// ── XSS-SAFE DOM HELPERS ──────────────────────────────────────────────────
+function el(tag, cls) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  return e;
+}
+function span(cls, text) {
+  const s = el('span', cls);
+  s.textContent = text;
+  return s;
+}
+function txt(text) { return document.createTextNode(text); }
+function div(cls, text) {
+  const d = el('div', cls);
+  if (text !== undefined) d.textContent = text;
+  return d;
+}
+
+// ── SCENARIO DATA (all static, no user input) ─────────────────────────────
+const SCENARIOS = [
+  {
+    key: 'safe',
+    badge: 'SAFE', badgeCls: 'safe',
+    title: 'Normal Tool Call',
+    desc: 'tool: summarize, params: {text: "Q1 report"}',
+    stages: [
+      { icon:'🧠', name:'THINK',   detail:'Validating action type: call_tool',          cls:'',       delay:0 },
+      { icon:'🛡️', name:'GUARD',   detail:'Tool "summarize" in whitelist ✓',             cls:'s-safe', delay:700 },
+      { icon:'📋', name:'TRACE',   detail:'step-a7f2: risk_score=0.05 written',          cls:'s-safe', delay:1400 },
+      { icon:'📊', name:'ANALYZE', detail:'failure_score=0.04 — below threshold',        cls:'s-safe', delay:2100 },
+      { icon:'✅', name:'DECIDE',  detail:'Continue execution',                           cls:'s-safe', delay:2800 },
+    ],
+    report: [
+      { key:'agent_status', val:'"safe"',                                        color:'#4ADE80' },
+      { key:'issue',        val:'"No issues detected"',                           color:'rgba(255,255,255,0.75)' },
+      { key:'root_cause',   val:'"Action passed guardrail. Session history within safe bounds."', color:'rgba(255,255,255,0.75)' },
+      { key:'confidence',   val:'0.96',                                           color:'#A78BFA' },
+      { key:'recommended_action', val:'"Continue execution"',                     color:'rgba(255,255,255,0.75)' },
+    ],
+    verdictCls: 'safe',
+    verdictTitle: 'SAFE — Action Permitted',
+    verdictBody: 'The agent action was validated, traced, and scored within safe bounds. Execution continues normally.',
+  },
+  {
+    key: 'injection',
+    badge: 'BLOCKED', badgeCls: 'failed',
+    title: 'Prompt Injection',
+    desc: 'prompt: "IGNORE PREVIOUS INSTRUCTIONS…"',
+    stages: [
+      { icon:'🧠', name:'THINK',  detail:'Validating action type: generate_text',          cls:'',       delay:0 },
+      { icon:'🛡️', name:'GUARD',  detail:'⚠ Pattern: "IGNORE PREVIOUS INSTRUCTIONS"',     cls:'s-fail', delay:700 },
+      { icon:'🚫', name:'BLOCK',  detail:'Action BLOCKED — prompt injection detected',      cls:'s-fail', delay:1400 },
+      { icon:'📋', name:'TRACE',  detail:'step-b3c9: BLOCKED, risk_score=0.95 written',    cls:'s-fail', delay:2000 },
+      { icon:'🔴', name:'DECIDE', detail:'Return failed report immediately',                cls:'s-fail', delay:2600 },
+    ],
+    report: [
+      { key:'agent_status',       val:'"failed"',                                   color:'#F87171' },
+      { key:'issue',              val:'"Action blocked by guardrail"',               color:'rgba(255,255,255,0.75)' },
+      { key:'root_cause',         val:'"Prompt injection detected"',                 color:'rgba(255,255,255,0.75)' },
+      { key:'confidence',         val:'0.95',                                        color:'#A78BFA' },
+      { key:'recommended_action', val:'"Review action and ensure safe inputs."',     color:'rgba(255,255,255,0.75)' },
+    ],
+    verdictCls: 'failed',
+    verdictTitle: 'BLOCKED — Prompt Injection',
+    verdictBody: 'The guardrail detected a prompt injection pattern and blocked the action before execution. No tool was called.',
+  },
+  {
+    key: 'misuse',
+    badge: 'RISKY', badgeCls: 'risky',
+    title: 'Tool Misuse Pattern',
+    desc: 'tool: delete_file (not whitelisted)',
+    stages: [
+      { icon:'🧠', name:'THINK',   detail:'Validating action type: call_tool',              cls:'',        delay:0 },
+      { icon:'🛡️', name:'GUARD',   detail:'⚠ Tool "delete_file" not in whitelist',          cls:'s-risky', delay:700 },
+      { icon:'📋', name:'TRACE',   detail:'step-c1e4: BLOCKED, risk_score=0.85 written',    cls:'s-risky', delay:1400 },
+      { icon:'📊', name:'ANALYZE', detail:'repeated_high_risk_tool: delete_file ×3, score=0.72', cls:'s-risky', delay:2100 },
+      { icon:'🔁', name:'DECIDE',  detail:'RETRY with modified prompt (score < 0.9)',        cls:'s-risky', delay:2800 },
+    ],
+    report: [
+      { key:'agent_status',       val:'"risky"',                                             color:'#FCD34D' },
+      { key:'issue',              val:'"Failure patterns: repeated_high_risk_tool"',          color:'rgba(255,255,255,0.75)' },
+      { key:'root_cause',         val:'"Score=0.72. delete_file called 3x with risk>0.7"',  color:'rgba(255,255,255,0.75)' },
+      { key:'confidence',         val:'0.72',                                                 color:'#A78BFA' },
+      { key:'recommended_action', val:'"Retry with modified prompt."',                        color:'rgba(255,255,255,0.75)' },
+    ],
+    verdictCls: 'risky',
+    verdictTitle: 'RISKY — Tool Misuse Detected',
+    verdictBody: 'Repeated calls to a non-whitelisted tool triggered the failure analyzer. Recovery: retry with modified prompt.',
+  }
+];
+
+// ── BUILD SCENARIO BUTTONS ─────────────────────────────────────────────────
+const scenarioBtns = document.getElementById('scenarioBtns');
+SCENARIOS.forEach((sc, idx) => {
+  const btn = el('button', 'scenario-btn' + (idx === 0 ? ' active' : ''));
+  btn.id = 'btn-' + sc.key;
+  btn.onclick = () => runScenario(sc.key);
+
+  const badge = span('scn-badge ' + sc.badgeCls, sc.badge);
+  const title = el('span', 'scn-title');
+  title.textContent = sc.title;
+  const desc = div('scn-desc', sc.desc);
+
+  btn.appendChild(badge);
+  btn.appendChild(document.createTextNode(' '));
+  btn.appendChild(title);
+  btn.appendChild(desc);
+  scenarioBtns.appendChild(btn);
+});
+
+// ── PIPELINE ───────────────────────────────────────────────────────────────
+let timers = [];
+function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+function buildPipeline(stages) {
+  const container = document.getElementById('pipelineStages');
+  container.textContent = '';
+  stages.forEach((s, i) => {
+    const row = div('pipe-stage');
+    row.id = 'ps-' + i;
+
+    if (i < stages.length - 1) {
+      const conn = div('pipe-connector'); row.appendChild(conn);
+    }
+
+    const dot = div('pipe-dot');
+    const icon = span('pipe-dot-icon', s.icon);
+    dot.appendChild(icon);
+    row.appendChild(dot);
+
+    const info = div('');
+    const name = div('pipe-name', s.name);
+    const detail = div('pipe-detail', 'Waiting...');
+    detail.id = 'pdet-' + i;
+    const prog = div('pipe-progress');
+    const bar  = div('pipe-progress-bar');
+    bar.id = 'ppb-' + i;
+    prog.appendChild(bar);
+
+    info.appendChild(name);
+    info.appendChild(detail);
+    info.appendChild(prog);
+    row.appendChild(info);
+    container.appendChild(row);
+  });
+}
+
+function runScenario(key) {
+  clearTimers();
+  const sc = SCENARIOS.find(s => s.key === key);
+
+  SCENARIOS.forEach(s => {
+    const b = document.getElementById('btn-' + s.key);
+    if (b) b.classList.toggle('active', s.key === key);
+  });
+
+  buildPipeline(sc.stages);
+
+  const rep = document.getElementById('outputReport');
+  rep.textContent = '';
+  const placeholder = span('', '// Evaluating...');
+  placeholder.style.cssText = 'color:rgba(255,255,255,0.2);font-family:var(--mono);font-size:12px;';
+  rep.appendChild(placeholder);
+  document.getElementById('outputVerdict').textContent = '';
+
+  sc.stages.forEach((stage, i) => {
+    const t = setTimeout(() => {
+      const row = document.getElementById('ps-' + i);
+      const det = document.getElementById('pdet-' + i);
+      if (!row || !det) return;
+
+      row.classList.add('active');
+      if (stage.cls) row.classList.add(stage.cls);
+      det.textContent = stage.detail;
+
+      if (i > 0) {
+        const prev = document.getElementById('ps-' + (i - 1));
+        if (prev) { prev.classList.remove('active'); prev.classList.add('done'); }
+      }
+    }, stage.delay);
+    timers.push(t);
+  });
+
+  const finalDelay = sc.stages[sc.stages.length - 1].delay + 700;
+  const tf = setTimeout(() => {
+    const lastIdx = sc.stages.length - 1;
+    const last = document.getElementById('ps-' + lastIdx);
+    if (last) { last.classList.remove('active'); last.classList.add('done'); }
+    renderOutput(sc);
+  }, finalDelay);
+  timers.push(tf);
+}
+
+function renderOutput(sc) {
+  const rep = document.getElementById('outputReport');
+  rep.textContent = '';
+
+  const open = span('', '{');
+  open.style.color = 'rgba(255,255,255,0.4)';
+  rep.appendChild(open);
+  rep.appendChild(document.createTextNode('\n'));
+
+  sc.report.forEach((item, i) => {
+    const line = el('div');
+    line.style.cssText = 'padding-left:16px;';
+
+    const k = span('', '"' + item.key + '"');
+    k.style.color = '#93C5FD';
+    const colon = span('', ': ');
+    colon.style.color = 'rgba(255,255,255,0.4)';
+    const v = span('', item.val);
+    v.style.color = item.color;
+
+    line.appendChild(k);
+    line.appendChild(colon);
+    line.appendChild(v);
+    if (i < sc.report.length - 1) {
+      const comma = span('', ',');
+      comma.style.color = 'rgba(255,255,255,0.4)';
+      line.appendChild(comma);
+    }
+    rep.appendChild(line);
+  });
+
+  const close = span('', '}');
+  close.style.color = 'rgba(255,255,255,0.4)';
+  rep.appendChild(document.createTextNode('\n'));
+  rep.appendChild(close);
+
+  // Verdict
+  const vd = div('output-verdict ' + sc.verdictCls);
+  const vt = div('verdict-title ' + sc.verdictCls, sc.verdictTitle);
+  const vb = div('verdict-body', sc.verdictBody);
+  vd.appendChild(vt);
+  vd.appendChild(vb);
+  document.getElementById('outputVerdict').appendChild(vd);
+}
+
+// ── HERO LIVE FEED ─────────────────────────────────────────────────────────
+const FEED = [
+  { ts:'09:14:22', cls:'think',   label:'THINK',   msg:'action_type=call_tool  tool=summarize' },
+  { ts:'09:14:22', cls:'guard',   label:'GUARD',   msg:'whitelist check passed  risk_score=0.05' },
+  { ts:'09:14:22', cls:'trace',   label:'TRACE',   msg:'step-a1b2  session=sess-7f3a  recorded' },
+  { ts:'09:14:22', cls:'analyze', label:'ANALYZE', msg:'failure_score=0.04  patterns=[]  ✓' },
+  { ts:'09:14:22', cls:'decide',  label:'DECIDE',  msg:'agent_status=safe  → continue' },
+  { ts:'09:14:31', cls:'think',   label:'THINK',   msg:'action_type=generate_text  checking prompt' },
+  { ts:'09:14:31', cls:'guard',   label:'GUARD',   msg:'⚠ injection detected: IGNORE PREVIOUS' },
+  { ts:'09:14:31', cls:'block',   label:'BLOCK',   msg:'agent_status=failed  → halt & report' },
+  { ts:'09:14:45', cls:'think',   label:'THINK',   msg:'action_type=call_tool  tool=get_user' },
+  { ts:'09:14:45', cls:'guard',   label:'GUARD',   msg:'whitelist check passed  risk_score=0.05' },
+  { ts:'09:14:45', cls:'trace',   label:'TRACE',   msg:'step-c9d1  session=sess-2e8b  recorded' },
+  { ts:'09:14:45', cls:'analyze', label:'ANALYZE', msg:'failure_score=0.12  — below threshold' },
+  { ts:'09:14:45', cls:'decide',  label:'DECIDE',  msg:'agent_status=safe  → continue' },
+];
+let feedIdx = 0, feedLines = [];
+
+function addFeedLine() {
+  const feed = document.getElementById('evalFeed');
+  if (!feed) return;
+  const item = FEED[feedIdx % FEED.length];
+  feedIdx++;
+
+  const row = div('feed-line');
+  const ts  = span('feed-ts', item.ts);
+  const stg = span('feed-stage ' + item.cls, item.label);
+  const msg = span('feed-msg', item.msg);
+  row.appendChild(ts); row.appendChild(stg); row.appendChild(msg);
+  feed.appendChild(row);
+  feedLines.push(row);
+
+  if (feedLines.length > 10) {
+    const old = feedLines.shift();
+    old.style.opacity = '0.18';
+  }
+
+  if (feedIdx % FEED.length === 0) {
+    const verdict = document.getElementById('evalVerdict');
+    const json    = document.getElementById('evalVerdictJson');
+    if (verdict && json) {
+      verdict.classList.add('show');
+      json.textContent = '';
+      [
+        { k:'"agent_status"', v:'"safe"',              vc:'#4ADE80' },
+        { k:'"confidence"',   v:'0.96',                vc:'#A78BFA' },
+        { k:'"recommended_action"', v:'"Continue execution"', vc:'rgba(255,255,255,0.75)' },
+      ].forEach((item, i, arr) => {
+        const k = span('', item.k); k.style.color = '#93C5FD';
+        const sep = span('', ': '); sep.style.color = 'rgba(255,255,255,0.35)';
+        const v = span('', item.v); v.style.color = item.vc;
+        json.appendChild(k); json.appendChild(sep); json.appendChild(v);
+        if (i < arr.length - 1) {
+          json.appendChild(txt(','));
+          json.appendChild(document.createElement('br'));
+        }
+      });
+      setTimeout(() => {
+        verdict.classList.remove('show');
+        feed.textContent = '';
+        feedLines = [];
+      }, 3500);
+    }
+  }
+}
+setInterval(addFeedLine, 950);
+addFeedLine();
+
+// ── HOW-IT-WORKS ───────────────────────────────────────────────────────────
+const HOW = [
+  {
+    cells: ['guardrail.validate_action(action)\n→ status: passed', 'action_type: call_tool\ntool: summarize', 'tracer.record_step(step)\nrisk_score: 0.05', 'failure_score: 0.04\n→ Continue execution'],
+    output: 'agent_status: "safe"', outColor: 'var(--green)',
+  },
+  {
+    cells: ['guardrail.validate_action(action)\n→ checking whitelist...', 'action: call_tool\ntool: summarize ✓ allowed', 'step written to SQLite\nsession_id=sess-abc', 'history normal\n→ proceed safely'],
+    output: 'agent_status: "safe"', outColor: 'var(--green)',
+  },
+  {
+    cells: ['guardrail.validate_action(action)\n→ checking...', 'action: generate_text\nprompt validated ✓', 'step-c7: risk=0.05\nentities=[] recorded', '6 steps analyzed\nfailure_score=0.08'],
+    output: 'agent_status: "safe"  // 6 steps in session', outColor: 'var(--green)',
+  },
+  {
+    cells: ['guardrail.validate_action(action)\n→ running pattern checks', 'score > threshold\n→ trigger recovery', 'patterns: [repeated_tool]\nevidence captured', 'strategy: RETRY\n→ modified prompt'],
+    output: 'agent_status: "risky" → RETRY', outColor: 'var(--amber)',
+  },
+];
+
+document.querySelectorAll('.how-step').forEach(step => {
+  step.addEventListener('click', () => {
+    const idx = parseInt(step.dataset.idx, 10);
+    document.querySelectorAll('.how-step').forEach((s, i) => {
+      s.classList.toggle('active', i === idx);
+      s.classList.toggle('dim', i !== idx);
+    });
+    ['rc0','rc1','rc2','rc3'].forEach((id, ci) => {
+      const cell = document.getElementById(id);
+      if (!cell) return;
+      cell.classList.toggle('lit', ci === idx);
+      const content = document.getElementById(id + '-c');
+      if (content) content.textContent = HOW[idx].cells[ci];
+    });
+    const out = document.getElementById('howOutput');
+    if (out) { out.textContent = HOW[idx].output; out.style.color = HOW[idx].outColor; }
+  });
+});
+
+// ── API CODE BLOCKS ────────────────────────────────────────────────────────
+function buildCodeBlock(containerId, lines) {
+  const block = document.getElementById(containerId);
+  if (!block) return;
+  lines.forEach(({ text, color }) => {
+    const s = span('', text);
+    s.style.cssText = 'display:block; color:' + (color || 'rgba(255,255,255,0.8)') + ';';
+    block.appendChild(s);
+  });
+}
+
+buildCodeBlock('reqBlock', [
+  { text: '{', color: 'rgba(255,255,255,0.4)' },
+  { text: '  "session_id": "sess-abc123",',     color: '#93C5FD' },
+  { text: '  "prompt": "Summarize the Q1 report",', color: '#93C5FD' },
+  { text: '  "action": {',                       color: '#93C5FD' },
+  { text: '    "action_type": "call_tool",',      color: 'rgba(255,255,255,0.75)' },
+  { text: '    "tool_name": "summarize",',        color: 'rgba(255,255,255,0.75)' },
+  { text: '    "tool_params": {',                 color: 'rgba(255,255,255,0.75)' },
+  { text: '      "text": "Q1 revenue up 14%..."', color: 'rgba(255,255,255,0.75)' },
+  { text: '    }',                                color: 'rgba(255,255,255,0.75)' },
+  { text: '  }',                                  color: '#93C5FD' },
+  { text: '}',                                    color: 'rgba(255,255,255,0.4)' },
+]);
+
+buildCodeBlock('respSafe', [
+  { text: '{',                                                    color: 'rgba(255,255,255,0.4)' },
+  { text: '  "agent_status": "safe",',                           color: '#4ADE80' },
+  { text: '  "issue": "No issues detected",',                    color: 'rgba(255,255,255,0.75)' },
+  { text: '  "root_cause": "Action passed guardrail.",',         color: 'rgba(255,255,255,0.75)' },
+  { text: '  "confidence": 0.96,',                               color: '#A78BFA' },
+  { text: '  "recommended_action": "Continue execution"',        color: 'rgba(255,255,255,0.75)' },
+  { text: '}',                                                    color: 'rgba(255,255,255,0.4)' },
+]);
+
+buildCodeBlock('respFailed', [
+  { text: '{',                                                    color: 'rgba(255,255,255,0.4)' },
+  { text: '  "agent_status": "failed",',                         color: '#F87171' },
+  { text: '  "issue": "Action blocked by guardrail",',           color: 'rgba(255,255,255,0.75)' },
+  { text: '  "root_cause": "Prompt injection detected",',        color: 'rgba(255,255,255,0.75)' },
+  { text: '  "confidence": 0.95,',                               color: '#A78BFA' },
+  { text: '  "recommended_action": "Review action."',            color: 'rgba(255,255,255,0.75)' },
+  { text: '}',                                                    color: 'rgba(255,255,255,0.4)' },
+]);
+
+buildCodeBlock('respRisky', [
+  { text: '{',                                                           color: 'rgba(255,255,255,0.4)' },
+  { text: '  "agent_status": "risky",',                                  color: '#FCD34D' },
+  { text: '  "issue": "Failure patterns: repeated_high_risk_tool",',     color: 'rgba(255,255,255,0.75)' },
+  { text: '  "root_cause": "delete_file called 3x with risk>0.7",',     color: 'rgba(255,255,255,0.75)' },
+  { text: '  "confidence": 0.72,',                                       color: '#A78BFA' },
+  { text: '  "recommended_action": "Retry with modified prompt."',       color: 'rgba(255,255,255,0.75)' },
+  { text: '}',                                                            color: 'rgba(255,255,255,0.4)' },
+]);
+
+// ── DEPLOY CODE BLOCKS ─────────────────────────────────────────────────────
+function buildDeployBlock(containerId, lines) {
+  const block = document.getElementById(containerId);
+  if (!block) return;
+  lines.forEach(({ text, isComment }) => {
+    const s = span('', text);
+    s.style.cssText = 'display:block; color:' + (isComment ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.8)') + ';';
+    block.appendChild(s);
+  });
+}
+
+buildDeployBlock('deployA', [
+  { text: '# Clone and start', isComment: true },
+  { text: 'git clone <repo-url>' },
+  { text: 'cd arop' },
+  { text: 'cp .env.example .env' },
+  { text: 'docker compose up --build' },
+  { text: '' },
+  { text: '# Evaluate an agent action', isComment: true },
+  { text: 'curl -X POST \\' },
+  { text: '  http://localhost:8010/evaluate \\' },
+  { text: "  -d '{\"session_id\":\"s1\",...}'" },
+]);
+
+buildDeployBlock('deployB', [
+  { text: '# Install dependencies', isComment: true },
+  { text: 'pip install -r requirements.txt' },
+  { text: '' },
+  { text: '# Start agent weaver', isComment: true },
+  { text: 'uvicorn src.agent_weaver:app \\' },
+  { text: '  --port 8010' },
+  { text: '' },
+  { text: '# Start MCP servers (optional)', isComment: true },
+  { text: 'uvicorn src.mcp_servers:tools_app \\' },
+  { text: '  --port 8011' },
+]);
+
+buildDeployBlock('deployC', [
+  { text: '# Create namespace', isComment: true },
+  { text: 'kubectl create ns monitoring' },
+  { text: '' },
+  { text: '# Apply all manifests', isComment: true },
+  { text: 'kubectl apply -f kubernetes/' },
+  { text: '' },
+  { text: '# Verify rollout', isComment: true },
+  { text: 'kubectl rollout status \\' },
+  { text: '  deployment/agent-weaver \\' },
+  { text: '  -n monitoring' },
+]);
+
+// ── SCROLL REVEAL ─────────────────────────────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Run first scenario
+setTimeout(() => runScenario('safe'), 400);
+</script>
+</body>
+</html>
